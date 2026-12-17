@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CKNE revision</title>
+<meta name="claude:search" content="A study site for the Certified Kubernetes Network Engineer (CKNE) exam. It has revision notes, commands and YAML for each of the five exam domains, a deeper section on Cilium BGP, Gateway API Inference Extension, Istio auth and egress gateways, hands-on practice tasks with progress checkboxes, a final-week plan and a sources list. Checklists follow the official 23 curriculum competencies. Styled like a metro map, with each exam domain as a coloured line and station.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6370,#9aa3b2);--line:light-dark(#e3e6eb,#252b35);--panel:light-dark(#f4f6f8,#161b23);--code:light-dark(#f1f3f6,#11161e);
+--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--obs:light-dark(#111418,#eef1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+a{color:var(--blue)}
+:root[data-theme=dark] a{color:#6f9bff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#6f9bff}}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);padding:36px 0 28px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;font-weight:800;margin:0 0 8px}
+h3{font-size:20px;margin:28px 0 8px;font-weight:800}
+h4{font-size:16px;margin:18px 0 6px}
+.lede{font-size:18px;color:var(--mute);max-width:70ch;margin:0 0 22px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 28px;padding:0;list-style:none}
+.facts b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.facts span{color:var(--mute);font-size:14px}
+/* metro */
+.metro{position:relative;display:grid;grid-template-columns:var(--cols);gap:0;margin:8px 0 6px}
+.seg{position:relative;padding-top:46px;text-decoration:none;color:inherit;display:block}
+.seg::before{content:"";position:absolute;top:16px;left:0;right:0;height:14px;background:var(--c)}
+.seg:first-child::before{border-radius:7px 0 0 7px}.seg:last-child::before{border-radius:0 7px 7px 0}
+.dot{position:absolute;top:6px;left:12px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:7px solid var(--c);display:grid;place-items:center}
+.dot i{display:block;width:12px;height:12px;border-radius:50%;background:var(--c);transform:scale(var(--p,0));transition:transform .3s}
+.seg b{display:block;font-size:17px;line-height:1.2;padding-right:10px}
+.seg span{font-size:14px;color:var(--mute)}
+.seg em{font-style:normal;font-weight:800;font-size:22px;display:block}
+.seg:hover b,.seg:focus-visible b{text-decoration:underline}
+@media(max-width:760px){.metro{grid-template-columns:1fr!important}.seg{padding:6px 0 18px 62px;min-height:74px}.seg::before{top:0;bottom:0;left:22px;right:auto;width:14px;height:auto;border-radius:0!important}.seg:first-child::before{top:14px;border-radius:7px 7px 0 0!important}.seg:last-child::before{bottom:auto;height:24px}.dot{left:10px;top:6px}}
+.overall{font-size:15px;color:var(--mute);margin:10px 0 0}
+.overall button{margin-left:10px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px 20px;white-space:nowrap}
+@media(max-width:900px){nav.scroll{position:static}}
+nav a{padding:8px 12px;border-radius:20px;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+nav a i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.band{border-left:14px solid var(--c);padding-left:20px}
+.tag{display:inline-block;font-weight:800;color:var(--bg);background:var(--c);padding:2px 10px;border-radius:14px;font-size:14px;margin-bottom:10px}
+:root .tag.amber{color:#111418}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:8px 40px}
+p,li{max-width:72ch}
+ul,ol{padding-left:22px}
+li{margin:4px 0}
+pre{position:relative;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:10px 0 16px}
+pre code{font-size:13.5px;white-space:pre}
+.cm{color:var(--mute);font-style:italic}
+.copy{position:absolute;top:6px;right:6px;font:600 13px Figtree,sans-serif;padding:6px 10px;min-height:32px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button{font:inherit}
+.btn{font:600 14px Figtree,sans-serif;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;min-height:40px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.checks{list-style:none;padding:0;margin:10px 0 18px}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);max-width:none}
+.checks input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--c,var(--blue))}
+.checks label{cursor:pointer}
+.checks li.done label{color:var(--mute);text-decoration:line-through}
+.checks small{display:block;color:var(--mute)}
+table{border-collapse:collapse;width:100%;margin:10px 0 18px;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:800}
+.note{background:var(--panel);border-radius:8px;padding:12px 16px;margin:12px 0;max-width:80ch}
+.gap{border-top:4px solid var(--c);padding-top:6px;margin-top:34px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 18px}
+.chain span{background:var(--panel);border:2px solid var(--c);border-radius:20px;padding:6px 12px;font-weight:600;font-size:15px}
+.chain b{color:var(--mute)}
+.days{counter-reset:d}
+footer{padding:30px 0 60px;color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>CKNE revision</h1>
+<p class="lede">Five domains, one line. Tick topics and labs as you go; each station fills with your progress. Notes are short on purpose: read, run, move on.</p>
+<ul class="facts">
+<li><b>2 h</b><span>hands-on, online proctored</span></li>
+<li><b>15–20</b><span>tasks</span></li>
+<li><b>67%</b><span>to pass</span></li>
+<li><b>v1.37</b><span>Kubernetes on the exam</span></li>
+<li><b>2×</b><span>Killer.sh sessions, 36 h each</span></li>
+</ul>
+<div class="metro" id="metro" aria-label="Exam domains and your progress"></div>
+<p class="overall" id="overall"></p>
+</div>
+</header>
+
+<nav class="scroll" id="nav" aria-label="Sections"></nav>
+
+<main class="wrap">
+
+<section id="exam">
+<h2>The exam in one screen</h2>
+<div class="cols">
+<div>
+<ul>
+<li><b>Format:</b> Linux remote desktop with a terminal and browser UIs. Beta takers said some answers are typed into the browser, which writes the file for you, and you can check work as you go.</li>
+<li><b>Price:</b> $445 with one retake and two Killer.sh simulator sessions. Valid 2 years, 12 months to sit it.</li>
+<li><b>Versions in one lab guide:</b> Kubernetes 1.37, Cilium 1.20, Gateway API 1.6. The exam moves to a new minor 4–8 weeks after release.</li>
+<li><b>UIs you'll use:</b> Prometheus, Hubble, Jaeger. Troubleshooting leans on these more than on tcpdump.</li>
+<li><b>Tools that may appear (LF):</b> Istio, Cilium, Envoy, Gateway API, Hubble, Prometheus, Helm, Jaeger, cert-manager. Deep tool knowledge is only tested where a competency names it.</li>
+<li><b>Results:</b> emailed within 24 hours.</li>
+</ul>
+<h4>Exam environment (LF instructions)</h4>
+<ul>
+<li>Each task names a host: <code>ssh</code> to it, work there, <code>exit</code> back to <code>base</code>. No nested ssh. The base host has no tools.</li>
+<li><code>sudo -i</code> gives root on any host. Don't reboot base.</li>
+<li>Ready on hosts: <code>kubectl</code> with the <code>k</code> alias and completion, <code>yq</code>, <code>curl</code>, <code>wget</code>, man pages.</li>
+<li>Remote desktop with Firefox and a terminal. Terminal copy/paste is Ctrl+Shift+C / Ctrl+Shift+V. The Insert key is blocked: use <code>i</code> in vim.</li>
+</ul>
+</div>
+<div>
+<h4>Docs you can open in the exam (LF list)</h4>
+<ul>
+<li>kubernetes.io/docs and kubernetes.io/blog</li>
+<li>docs.cilium.io</li>
+<li>istio.io/latest/docs</li>
+<li>Links in each task's Quick Reference box</li>
+</ul>
+<p class="note">The checklists in each domain below are the official curriculum's 23 competencies, word for word (CNCF curriculum, checked Dec 17, 2026).</p>
+<p class="note">Gateway API's own site is not on the CKNE list (CKA has it). Learn the Gateway API through the Kubernetes docs and the Cilium and Istio Gateway API pages, and expect task links for Inference Extension and cert-manager.</p>
+</div>
+</div>
+</section>
+
+<section id="cni" style="--c:var(--red)">
+<div class="band">
+<span class="tag">15%</span>
+<h2>Core infrastructure and CNI</h2>
+<p>Pods get an IP and a route, and Cilium owns the datapath. Know where config lives and how to read it fast.</p>
+</div>
+<ul class="checks" data-d="cni"></ul>
+<div class="cols">
+<div>
+<h3>CNI basics</h3>
+<ul>
+<li>Plugins live in <code>/opt/cni/bin</code>, configs in <code>/etc/cni/net.d</code>. The kubelet (via the runtime) uses the first config file by name.</li>
+<li><code>cilium install --set key=val</code> takes the same keys as the Helm chart. <code>cilium config view</code> shows what's live.</li>
+<li>kube-proxy replacement needs <code>kubeProxyReplacement=true</code> plus <code>k8sServiceHost</code>/<code>k8sServicePort</code>, since there's no kube-proxy to reach the API.</li>
+<li>BPF masquerade (<code>bpf.masquerade=true</code>) does SNAT for pod traffic leaving the node, in eBPF instead of iptables.</li>
+<li><b>Calico:</b> usually installed by the Tigera operator; pod CIDR and encapsulation (IPIP, VXLAN) live in the <code>Installation</code> resource, address ranges in <code>IPPool</code> resources (<code>kubectl get ippools</code>).</li>
+<li>A pod stuck in ContainerCreating with a "failed to set up sandbox" event is almost always the CNI: check the agent pods and <code>/etc/cni/net.d</code>.</li>
+</ul>
+<h3>IPAM</h3>
+<ul>
+<li><b>kubernetes:</b> uses each node's <code>.spec.podCIDR</code>, set by the controller manager from <code>--cluster-cidr</code>.</li>
+<li><b>cluster-pool:</b> Cilium operator hands out per-node CIDRs from <code>clusterPoolIPv4PodCIDRList</code> with <code>clusterPoolIPv4MaskSize</code>.</li>
+<li><b>multi-pool:</b> several <code>CiliumPodIPPool</code> resources; pods pick a pool by annotation.</li>
+</ul>
+<pre><code># pod CIDR each node got from the controller manager (kubernetes IPAM)
+kubectl get nodes -o custom-columns=NODE:.metadata.name,CIDR:.spec.podCIDR
+# Cilium's view of each node: CIDRs and IPs (cluster-pool IPAM)
+kubectl get ciliumnodes -o wide
+# full agent health: datapath, IPAM, controllers, errors
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status --verbose
+# quick check of KPR, IPAM mode, routing mode and masquerading
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg status | grep -E 'KubeProxy|IPAM|Routing|Masq'</code></pre>
+</div>
+<div>
+<h3>Packet-level tools</h3>
+<pre><code># interfaces, routes and ARP entries: is there a path to the target?
+ip -br addr; ip route; ip neigh
+# which process listens on which port
+ss -tlnp
+# count kube-proxy Service rules: 0 means full kube-proxy replacement
+iptables-save | grep -c KUBE-SVC
+# NAT rules a Service IP is translated by (kube-proxy iptables mode)
+iptables -t nat -L KUBE-SERVICES -n | grep 10.96.0.10
+# tracked connections to a Service IP: is DNAT happening?
+conntrack -L -d 10.96.0.10
+# capture 10 packets to/from one pod and port on any interface
+tcpdump -ni any host 10.0.1.23 and port 8080 -c 10
+# find the PID of a container so you can enter its network namespace
+PID=$(crictl inspect $(crictl ps -q --name app) | jq .info.pid)
+# run ip inside the pod's netns (works even if the image has no tools)
+nsenter -t $PID -n ip addr</code></pre>
+<h3>Pod connectivity: work in this order</h3>
+<ol>
+<li>Pod Running and has an IP? <code>kubectl get pod -o wide</code></li>
+<li>Same node works but cross-node fails? Look at routing mode, tunnels, node firewall.</li>
+<li>Name fails but IP works? It's DNS (see next domain).</li>
+<li>Policy dropping it? <code>hubble observe --verdict DROPPED</code></li>
+</ol>
+<h3>Multus (second interface)</h3>
+<p>With Cilium, set <code>cni.exclusive=false</code> first or Cilium removes other CNI configs.</p>
+<pre><code>apiVersion: k8s.cni.cncf.io/v1
+kind: NetworkAttachmentDefinition
+metadata:
+  name: macvlan-lab
+spec:
+  config: |
+    {"cniVersion":"1.0.0","type":"macvlan","master":"eth1","mode":"bridge",
+     "ipam":{"type":"host-local","subnet":"192.168.100.0/24"}}
+---
+# on the pod:
+metadata:
+  annotations:
+    k8s.v1.cni.cncf.io/networks: macvlan-lab</code></pre>
+<p>Check with <code>kubectl exec pod -- ip -br addr</code> (expect <code>net1</code>) and the <code>k8s.v1.cni.cncf.io/network-status</code> annotation.</p>
+</div>
+</div>
+</section>
+
+<section id="services" style="--c:var(--blue)">
+<div class="band">
+<span class="tag">25%</span>
+<h2>Service networking and DNS</h2>
+<p>The biggest slice with Security. Most faults are a wrong selector, port name or Corefile line.</p>
+</div>
+<ul class="checks" data-d="services"></ul>
+<div class="cols">
+<div>
+<h3>L4 Services</h3>
+<ul>
+<li><code>port</code> is what clients hit, <code>targetPort</code> is the container port (number or named port), <code>nodePort</code> is 30000–32767.</li>
+<li>Headless: <code>clusterIP: None</code>, DNS returns pod IPs. ExternalName: a CNAME, no proxying.</li>
+<li>No selector means no automatic EndpointSlice: you write it yourself.</li>
+<li><code>externalTrafficPolicy: Local</code> keeps the client source IP and only uses node-local backends; <code>internalTrafficPolicy: Local</code> does the same for in-cluster callers.</li>
+<li><code>sessionAffinity: ClientIP</code> pins a client to one backend.</li>
+</ul>
+<pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: legacy-db
+spec:
+  ports:
+  - name: pg
+    port: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: legacy-db-1
+  labels:
+    kubernetes.io/service-name: legacy-db   # links it to the Service
+addressType: IPv4
+ports:
+- name: pg          # must match the Service port name
+  port: 5432
+endpoints:
+- addresses: ["10.20.0.15"]</code></pre>
+<h3>kube-proxy and alternatives</h3>
+<ul>
+<li>kube-proxy modes: iptables, ipvs, nftables. Cilium and kube-router can replace it.</li>
+<li>With Cilium KPR, check services in eBPF: <code>cilium-dbg service list</code>.</li>
+</ul>
+<pre><code># which mode kube-proxy runs in
+kubectl -n kube-system get cm kube-proxy -o yaml | grep mode
+# ipvs mode: virtual servers and their backends
+ipvsadm -Ln
+# nftables mode: the kube-proxy table
+nft list table ip kube-proxy</code></pre>
+<h3>Endpoint availability</h3>
+<ul>
+<li>Failing readiness probe: pod stays in the slice with <code>ready: false</code> and gets no traffic.</li>
+<li>Liveness restarts the container; startup holds the other probes until the app is up.</li>
+<li><code>publishNotReadyAddresses: true</code> keeps unready pods in DNS (StatefulSet peers).</li>
+<li>Topology routing: <code>spec.trafficDistribution: PreferClose</code> keeps traffic in-zone when endpoints allow.</li>
+</ul>
+<pre><code># backends behind the Service and whether each is ready
+kubectl get endpointslices -l kubernetes.io/service-name=web -o yaml
+# pod conditions and probe failures (Ready false = not in rotation)
+kubectl describe pod web-xyz | sed -n '/Conditions/,/Events/p'</code></pre>
+</div>
+<div>
+<h3>CoreDNS</h3>
+<p>Edit <code>kubectl -n kube-system edit cm coredns</code>. The <code>reload</code> plugin picks it up in about 30s.</p>
+<pre><code>.:53 {
+    errors
+    log                       # add while debugging
+    health
+    kubernetes cluster.local in-addr.arpa ip6.arpa {
+       pods insecure
+       fallthrough in-addr.arpa ip6.arpa
+    }
+    forward . 1.1.1.1 8.8.8.8 # external names go here
+    cache 30
+    reload
+}
+lab.internal:53 {             # stub domain
+    forward . 10.20.0.53
+}</code></pre>
+<p>Other plugins worth knowing: <code>hosts { 10.20.0.9 legacy.corp; fallthrough }</code> for fixed records, and <code>rewrite name old.svc.cluster.local new.svc.cluster.local</code> to alias a name. A single pod can skip cluster DNS with <code>dnsPolicy: None</code> plus <code>dnsConfig.nameservers</code>.</p>
+<pre><code># throwaway pod with DNS tools
+kubectl run dns --rm -it --image=registry.k8s.io/e2e-test-images/agnhost:2.53 -- sh
+# cluster DNS works at all? should return the API Service IP
+nslookup kubernetes.default
+# nameserver, search list and ndots the pod actually uses
+cat /etc/resolv.conf
+# CoreDNS errors, and queries if the log plugin is on
+kubectl -n kube-system logs -l k8s-app=kube-dns</code></pre>
+<p>Internal names work but external fail? Look at the <code>forward</code> line first.</p>
+<h3>Gateway API</h3>
+<div class="chain"><span>GatewayClass</span><b>→</b><span>Gateway (listeners)</span><b>→</b><span>HTTPRoute (parentRefs)</span><b>→</b><span>Service</span></div>
+<pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web-gw
+  namespace: web
+spec:
+  gatewayClassName: cilium     # or istio
+  listeners:
+  - name: http
+    port: 80
+    protocol: HTTP
+    allowedRoutes:
+      namespaces:
+        from: All              # default is Same</code></pre>
+<pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: shop
+spec:
+  parentRefs:
+  - name: web-gw
+    sectionName: https      # listener name
+  hostnames: ["shop.example.com"]
+  rules:
+  - matches:
+    - path: {type: PathPrefix, value: /api}
+    backendRefs:
+    - name: api
+      port: 8080</code></pre>
+<ul>
+<li>Read <code>status.parents[].conditions</code> on the route: <b>Accepted</b> false means the listener refused it (hostname, <code>allowedRoutes</code> namespaces); <b>ResolvedRefs</b> false means a bad backend or a missing ReferenceGrant.</li>
+<li>Gateway status: <b>Programmed</b> true and an address.</li>
+<li>Backend in another namespace needs a <code>ReferenceGrant</code> in the backend's namespace.</li>
+</ul>
+<pre><code>  rules:
+  - matches:
+    - headers: [{name: x-canary, value: "true"}]
+    backendRefs:
+    - {name: api-v2, port: 8080}
+  - backendRefs:                    # 90/10 traffic split
+    - {name: api-v1, port: 8080, weight: 90}
+    - {name: api-v2, port: 8080, weight: 10}
+    filters:
+    - type: RequestHeaderModifier
+      requestHeaderModifier:
+        add: [{name: x-env, value: prod}]
+---
+# HTTP to HTTPS redirect, on a route attached to the http listener
+  - filters:
+    - type: RequestRedirect
+      requestRedirect: {scheme: https, statusCode: 301}
+---
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+  name: allow-web-routes
+  namespace: backend            # lives with the target
+spec:
+  from:
+  - {group: gateway.networking.k8s.io, kind: HTTPRoute, namespace: web}
+  to:
+  - {group: "", kind: Service}</code></pre>
+<h3>Service traffic: checklist</h3>
+<ol>
+<li>Selector matches pod labels? Slice has ready endpoints?</li>
+<li><code>targetPort</code> matches what the container listens on?</li>
+<li>DNS name resolves to the ClusterIP?</li>
+<li>Hubble: <code>hubble observe --to-service ns/web</code></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section id="traffic" style="--c:var(--amber)">
+<div class="band">
+<span class="tag amber">20%</span>
+<h2>Advanced traffic management</h2>
+<p>LLM routing, BGP, egress gateways and multi-cluster. BGP and Inference Extension have their own deep dive in <a href="#gaps">Gaps</a>.</p>
+</div>
+<ul class="checks" data-d="traffic"></ul>
+<div class="cols">
+<div>
+<h3>Egress gateways</h3>
+<p><b>Cilium:</b> needs <code>egressGateway.enabled=true</code>, <code>bpf.masquerade=true</code>, <code>kubeProxyReplacement=true</code>, then restart agents and operator. Policy is cluster-scoped. Full YAML in <a href="#gap-egress">Gaps</a>.</p>
+<p><b>Istio:</b> set <code>meshConfig.outboundTrafficPolicy.mode: REGISTRY_ONLY</code> so only known hosts are reachable, add a <code>ServiceEntry</code> for the outside host, then send it through the egress gateway with a Gateway plus VirtualService (sidecar mode) or a waypoint (ambient).</p>
+<pre><code>apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: api-example
+spec:
+  hosts: ["api.example.com"]
+  ports:
+  - {number: 443, name: tls, protocol: TLS}
+  resolution: DNS
+  location: MESH_EXTERNAL</code></pre>
+<h3>Cross-cluster</h3>
+<ul>
+<li>Cilium Cluster Mesh: unique <code>cluster.name</code> and <code>cluster.id</code> (1–255), pod CIDRs that don't overlap.</li>
+<li>A Service is global when it has the same name and namespace in each cluster plus the annotation <code>service.cilium.io/global: "true"</code>. Add <code>service.cilium.io/affinity: local</code> to prefer local backends.</li>
+<li>Multicluster Services API: <code>ServiceExport</code> in the source, <code>ServiceImport</code> appears elsewhere, name is <code>svc.ns.svc.clusterset.local</code>.</li>
+<li>Istio multicluster: one mesh across clusters needs a shared root CA, the same mesh ID, and remote secrets so each control plane can read the other cluster (<code>istioctl create-remote-secret</code>).</li>
+</ul>
+<pre><code># deploy the clustermesh-apiserver in each cluster
+cilium clustermesh enable --context c1 --service-type NodePort
+cilium clustermesh enable --context c2 --service-type NodePort
+# exchange certs and endpoints so the clusters peer both ways
+cilium clustermesh connect --context c1 --destination-context c2
+# wait until all nodes see the remote cluster
+cilium clustermesh status --context c1 --wait</code></pre>
+</div>
+<div>
+<h3>Exposing networks</h3>
+<ul>
+<li>LoadBalancer IPs come from a <code>CiliumLoadBalancerIPPool</code> (LB IPAM). BGP then advertises them to routers.</li>
+<li>Without BGP routers, Cilium can answer ARP for LoadBalancer IPs instead: <code>l2announcements.enabled=true</code> plus a <code>CiliumL2AnnouncementPolicy</code> that selects Services, nodes and interfaces.</li>
+<li>Also know classic Ingress with a TLS secret, and the same thing as a Gateway HTTPS listener.</li>
+</ul>
+<pre><code>apiVersion: cilium.io/v2alpha1      # check: kubectl api-resources | grep -i l2
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: l2-lb
+spec:
+  serviceSelector:
+    matchLabels: {expose: l2}
+  interfaces: ["^eth[0-9]+"]
+  loadBalancerIPs: true</code></pre>
+<h3>LLM traffic (Inference Extension)</h3>
+<div class="chain"><span>Gateway</span><b>→</b><span>HTTPRoute</span><b>→</b><span>InferencePool</span><b>→</b><span>EPP picks a pod</span></div>
+<p>The route's backend is an InferencePool instead of a Service. The endpoint picker (EPP) scores model-server pods on queue length and KV-cache use, and the gateway sends the request there. YAML in <a href="#gap-inference">Gaps</a>.</p>
+</div>
+</div>
+</section>
+
+<section id="security" style="--c:var(--green)">
+<div class="band">
+<span class="tag">25%</span>
+<h2>Network security and policy</h2>
+<p>Policies, encryption, Gateway TLS and Istio identity. Get default-deny and DNS egress right without thinking.</p>
+</div>
+<ul class="checks" data-d="security"></ul>
+<div class="cols">
+<div>
+<h3>Kubernetes NetworkPolicy</h3>
+<pre><code>apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: shop
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: shop
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector:
+        matchLabels: {kubernetes.io/metadata.name: kube-system}
+      podSelector:
+        matchLabels: {k8s-app: kube-dns}
+    ports:
+    - {protocol: UDP, port: 53}
+    - {protocol: TCP, port: 53}</code></pre>
+<p class="note">One list item with both <code>namespaceSelector</code> and <code>podSelector</code> means AND. Two items (a dash before each) means OR. This is the classic trap.</p>
+<h3>Cilium L4 and L7 policy</h3>
+<pre><code>apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: api-l7
+  namespace: shop
+spec:
+  endpointSelector:
+    matchLabels: {app: api}
+  ingress:
+  - fromEndpoints:
+    - matchLabels: {app: frontend}
+    toPorts:
+    - ports: [{port: "8080", protocol: TCP}]
+      rules:
+        http:
+        - {method: GET, path: "/v1/.*"}</code></pre>
+<p>L7 denials return HTTP 403 (not a timeout). FQDN egress uses <code>toFQDNs</code> and needs a DNS rule (<code>rules.dns</code>) so Cilium can see the lookups. <code>CiliumClusterwideNetworkPolicy</code> has the same spec without a namespace and can select nodes.</p>
+<pre><code># endpoints on this node with their identity and policy enforcement state
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg endpoint list
+# the policy rules the agent actually loaded
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg policy get
+# which policy dropped it, live
+hubble observe -n shop --verdict DROPPED -o compact</code></pre>
+</div>
+<div>
+<h3>Encryption</h3>
+<pre><code># turn on WireGuard, keeping every other Helm value
+helm upgrade cilium cilium/cilium -n kube-system --reuse-values \
+  --set encryption.enabled=true --set encryption.type=wireguard
+# agents only pick up the change after a restart
+kubectl -n kube-system rollout restart ds/cilium
+# encryption mode and number of WireGuard peers on this node
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg encrypt status
+# cross-node pod traffic should show up here, not as plain TCP
+tcpdump -ni eth0 udp port 51871 -c 4</code></pre>
+<p>IPsec instead needs a <code>cilium-ipsec-keys</code> Secret and <code>encryption.type=ipsec</code>. Node-to-node (not only pod) traffic: <code>encryption.nodeEncryption=true</code>.</p>
+<h3>TLS for Gateway API</h3>
+<pre><code># TLS Secret the listener will reference (same namespace as the Gateway)
+kubectl create secret tls shop-tls --cert=tls.crt --key=tls.key -n web
+# listener:
+  listeners:
+  - name: https
+    hostname: shop.example.com
+    port: 443
+    protocol: HTTPS
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - name: shop-tls</code></pre>
+<p><b>cert-manager:</b> enable <code>config.gatewayAPI.enabled=true</code> (restart cert-manager if the CRDs came later), annotate the Gateway with <code>cert-manager.io/cluster-issuer</code> or <code>cert-manager.io/issuer</code>. It only acts on listeners with a hostname, <code>mode: Terminate</code> and a certificateRefs name; it creates a Certificate named after that Secret.</p>
+<pre><code># whole cert-manager chain at a glance: which step is stuck
+kubectl get certificate,certificaterequest,order,challenge -A
+# why this Certificate isn't Ready (events at the bottom)
+kubectl describe certificate shop-tls -n web
+# decode the served cert: hostname (subject) and expiry dates
+kubectl get secret shop-tls -n web -o jsonpath='{.data.tls\.crt}' | base64 -d | openssl x509 -noout -subject -dates</code></pre>
+<p>Usual faults: Secret name typo, Secret in another namespace without a ReferenceGrant (from Gateway to Secret), expired cert, hostname mismatch. Check <code>kubectl describe gateway</code>: a listener with ResolvedRefs false points at the Secret.</p>
+<pre><code># test the listener with the right SNI, even without DNS
+curl -v --resolve shop.example.com:443:GATEWAY_IP https://shop.example.com/ -k</code></pre>
+<h3>Istio identity</h3>
+<p>Sidecar mode: label the namespace <code>istio-injection=enabled</code> and restart pods. Ambient: <code>istio.io/dataplane-mode=ambient</code>, no restart.</p>
+<p>PeerAuthentication decides <i>whether mTLS is required</i>. AuthorizationPolicy decides <i>who may do what</i>. Side-by-side table and ambient (ztunnel and waypoint) setup in <a href="#gap-istio">Gaps</a>.</p>
+</div>
+</div>
+</section>
+
+<section id="observability" style="--c:var(--obs)">
+<div class="band">
+<span class="tag">15%</span>
+<h2>Observability</h2>
+<p>Find the broken hop with metrics, traces and logs, then fix it in Kubernetes. Speed in the UIs matters more than memorised metric names.</p>
+</div>
+<ul class="checks" data-d="observability"></ul>
+<div class="cols">
+<div>
+<h3>Hubble</h3>
+<pre><code># turn on Hubble Relay and the UI
+cilium hubble enable --ui
+# expose Relay locally so the hubble CLI can reach it
+cilium hubble port-forward &amp;
+# Relay healthy and how many flows it holds
+hubble status
+# last 20 dropped flows in the namespace, with drop reason
+hubble observe -n shop --verdict DROPPED --last 20
+# HTTP requests reaching one pod (needs L7 visibility)
+hubble observe --to-pod shop/api --protocol http
+# only requests answered with HTTP 500
+hubble observe --http-status 500 -o compact
+# follow live traffic from frontend pods to port 8080
+hubble observe --from-label app=frontend --to-port 8080 -f</code></pre>
+<p>Without Relay, each agent sees only its own node: exec into the agent on the pod's node.</p>
+<p>Hubble metrics for Prometheus are opt-in: <code>hubble.metrics.enabled="{dns,drop,tcp,flow,http}"</code>. HTTP metrics also need L7 visibility on the traffic.</p>
+<h3>Prometheus queries worth having ready</h3>
+<pre><code># drop rate grouped by reason (policy denied, no route, ...)
+sum by (reason) (rate(hubble_drop_total[5m]))
+# which workload is returning 5xx
+sum by (destination_workload) (rate(istio_requests_total{response_code=~"5.."}[5m]))
+# p99 latency per workload: the slow one stands out
+histogram_quantile(0.99, sum by (le, destination_workload)
+  (rate(istio_request_duration_milliseconds_bucket[5m])))
+# scrape targets that are down
+up == 0</code></pre>
+<p>In the UI: type the metric prefix and let autocomplete do the rest; switch to the Graph tab to spot when it started.</p>
+</div>
+<div>
+<h3>Tracing (Jaeger)</h3>
+<ul>
+<li>Pick the entry service, filter on tag <code>error=true</code> or a minimum duration.</li>
+<li>Compare a slow trace with a fast one: the span that grew is the suspect.</li>
+<li>Broken traces usually mean an app didn't forward trace headers (<code>traceparent</code>).</li>
+<li>Istio sends spans once a tracing provider is set in meshConfig and turned on with the Telemetry API; sampling defaults low, so raise it for labs.</li>
+</ul>
+<pre><code>apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: mesh-default
+  namespace: istio-system      # root namespace = whole mesh
+spec:
+  tracing:
+  - providers: [{name: jaeger}]   # must exist in meshConfig.extensionProviders
+    randomSamplingPercentage: 100
+  accessLogging:
+  - providers: [{name: envoy}]    # built-in stdout access log</code></pre>
+<h3>Logs for auditing</h3>
+<ul>
+<li><b>Kubernetes audit:</b> policy file levels None, Metadata, Request, RequestResponse; apiserver flags <code>--audit-policy-file</code> and <code>--audit-log-path</code>.</li>
+<li><b>Hubble flow logs:</b> who talked to whom, verdict, drop reason.</li>
+<li><b>Envoy access logs:</b> Istio mesh-wide with <code>meshConfig.accessLogFile: /dev/stdout</code> or the Telemetry API; read them with <code>kubectl logs deploy/web-gw-istio</code> or the pod's <code>istio-proxy</code> container.</li>
+</ul>
+<pre><code># audit-policy.yaml: first matching rule wins
+apiVersion: audit.k8s.io/v1
+kind: Policy
+rules:
+- level: Metadata              # who touched NetworkPolicies, not the body
+  resources:
+  - group: networking.k8s.io
+    resources: ["networkpolicies"]
+- level: None                  # drop everything else</code></pre>
+<table class="stack">
+<thead><tr><th>Envoy flag</th><th>Means</th><th>Look at</th></tr></thead>
+<tbody>
+<tr><td>NR</td><td>No route matched</td><td>HTTPRoute host or path</td></tr>
+<tr><td>UH</td><td>No healthy upstream</td><td>Endpoints, readiness</td></tr>
+<tr><td>UF</td><td>Upstream connect failed</td><td>Port, mTLS mode, policy</td></tr>
+<tr><td>URX</td><td>Retries exhausted</td><td>Backend errors</td></tr>
+<tr><td>403 + rbac</td><td>AuthorizationPolicy denied</td><td>Principals, methods</td></tr>
+</tbody>
+</table>
+<p>Decide the layer: routing (NR, 404), auth policy (403), or backend health (UH, 503).</p>
+</div>
+</div>
+</section>
+
+<section id="gaps" style="--c:var(--amber)">
+<div class="band">
+<h2>Gaps: deeper notes</h2>
+<p>The parts you flagged as weak, BGP first. Each ends with what to check when it's broken.</p>
+</div>
+
+<div class="gap" id="gap-bgp" style="--c:var(--amber)">
+<h3>1. Cilium BGP control plane</h3>
+<p>Turn it on with <code>bgpControlPlane.enabled=true</code> and restart the agents. BGP only advertises routes to outside routers; it doesn't route traffic inside the cluster.</p>
+<div class="chain"><span>ClusterConfig (nodes, ASN, peers)</span><b>→ peerConfigRef →</b><span>PeerConfig (timers, families)</span><b>→ matchLabels →</b><span>Advertisement (what to send)</span></div>
+<div class="cols">
+<div>
+<pre><code>apiVersion: cilium.io/v2
+kind: CiliumBGPClusterConfig
+metadata:
+  name: bgp
+spec:
+  nodeSelector:
+    matchLabels: {bgp: "on"}
+  bgpInstances:
+  - name: inst-65001
+    localASN: 65001
+    peers:
+    - name: tor
+      peerASN: 65000
+      peerAddress: 172.18.0.100
+      peerConfigRef:
+        name: tor-peer
+---
+apiVersion: cilium.io/v2
+kind: CiliumBGPPeerConfig
+metadata:
+  name: tor-peer
+spec:
+  timers:
+    holdTimeSeconds: 9
+    keepAliveTimeSeconds: 3
+  gracefulRestart:
+    enabled: true
+  families:
+  - afi: ipv4
+    safi: unicast
+    advertisements:
+      matchLabels: {advertise: bgp}</code></pre>
+</div>
+<div>
+<pre><code>apiVersion: cilium.io/v2
+kind: CiliumBGPAdvertisement
+metadata:
+  name: lb-and-pods
+  labels: {advertise: bgp}        # must match the family selector
+spec:
+  advertisements:
+  - advertisementType: PodCIDR
+  - advertisementType: Service
+    service:
+      addresses: [LoadBalancerIP]
+    selector:
+      matchLabels: {expose: bgp}  # Services need this label
+---
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: lb-pool
+spec:
+  blocks:
+  - cidr: 172.18.250.0/28</code></pre>
+<p>API versions shift between Cilium releases; check with <code>kubectl api-resources | grep -i ciliumbgp</code>. A per-node <code>CiliumBGPNodeConfigOverride</code> (named after the node) sets router ID, local address or ASN for one node.</p>
+</div>
+</div>
+<h4>Check it</h4>
+<pre><code># make the node match the ClusterConfig nodeSelector
+kubectl label node kind-worker bgp=on
+# session state per peer: should be established
+cilium bgp peers
+# routes Cilium holds locally and could advertise
+cilium bgp routes available ipv4 unicast
+# routes actually sent to each peer (empty = label mismatch)
+cilium bgp routes advertised ipv4 unicast
+# per-node peering state, timers and route counts
+kubectl describe ciliumbgpnodeconfig kind-worker
+# NoMatchingNode / MissingPeerConfigs / ConflictingClusterConfig show here
+kubectl get ciliumbgpclusterconfig bgp -o jsonpath='{.status.conditions}'</code></pre>
+<table class="stack">
+<thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>No peers listed</td><td>nodeSelector matches no node (condition NoMatchingNode)</td><td>Label the node or fix selector</td></tr>
+<tr><td>Session stuck in active/connect</td><td>Wrong peerAddress or peerASN, router side not configured, eBGP to a non-adjacent peer</td><td>Fix address/ASN; <code>ebgpMultihop</code> if not directly connected</td></tr>
+<tr><td>Peer config ignored</td><td>peerConfigRef name typo (MissingPeerConfigs)</td><td>Match the name</td></tr>
+<tr><td>Established, 0 advertised</td><td>Advertisement labels don't match the family's <code>matchLabels</code></td><td>Align labels</td></tr>
+<tr><td>Pod CIDR sent, LB IP not</td><td>Service lacks the selector label, or has no external IP (no pool)</td><td>Label Service, add IP pool</td></tr>
+<tr><td>VIP only from some nodes</td><td><code>externalTrafficPolicy: Local</code> advertises only from nodes with backends</td><td>Expected; or use Cluster</td></tr>
+</tbody>
+</table>
+<p>Logs: agent <code>subsys=bgp-control-plane</code>, operator <code>subsys=bgp-cp-operator</code>.</p>
+</div>
+
+<div class="gap" id="gap-inference" style="--c:var(--blue)">
+<h3>2. Gateway API Inference Extension</h3>
+<div class="cols">
+<div>
+<pre><code>apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: llm-pool
+  namespace: llm
+spec:
+  selector:
+    matchLabels: {app: vllm}
+  targetPorts:
+  - number: 8000
+  endpointPickerRef:
+    name: llm-epp
+    port:
+      number: 9002</code></pre>
+</div>
+<div>
+<pre><code>apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: llm-route
+  namespace: llm
+spec:
+  parentRefs:
+  - name: inference-gw
+  rules:
+  - matches:
+    - path: {type: PathPrefix, value: /v1/completions}
+    backendRefs:
+    - group: inference.networking.k8s.io
+      kind: InferencePool
+      name: llm-pool</code></pre>
+</div>
+</div>
+<ul>
+<li>Forgetting <code>group</code> and <code>kind</code> on the backendRef makes the gateway look for a Service called llm-pool: ResolvedRefs goes false.</li>
+<li>Gateway sends each request to the EPP (Envoy ext_proc); the EPP picks the pod. If the EPP Service or its RBAC is broken, requests fail even with healthy model pods.</li>
+<li><code>InferenceObjective</code> sets serving priority for a model's requests.</li>
+<li>Test: <code>curl -s http://$GW/v1/completions -d '{"model":"m","prompt":"hi","max_tokens":20}'</code></li>
+</ul>
+</div>
+
+<div class="gap" id="gap-istio" style="--c:var(--green)">
+<h3>3. Istio: PeerAuthentication vs AuthorizationPolicy</h3>
+<table class="stack">
+<thead><tr><th>Question</th><th>PeerAuthentication</th><th>AuthorizationPolicy</th></tr></thead>
+<tbody>
+<tr><td>Answers</td><td>Must the caller use mTLS?</td><td>Is this caller allowed this request?</td></tr>
+<tr><td>Key field</td><td><code>mtls.mode</code>: STRICT, PERMISSIVE, DISABLE</td><td><code>action</code>: ALLOW, DENY, CUSTOM; rules from / to / when</td></tr>
+<tr><td>Scope</td><td>Root namespace = mesh; namespace; selector = workload (most specific wins)</td><td>Namespace, selector, or targetRefs (waypoint)</td></tr>
+<tr><td>Failure looks like</td><td>Connection reset (plaintext client vs STRICT)</td><td>HTTP 403 "RBAC: access denied" (L7) or reset (L4 in ztunnel)</td></tr>
+</tbody>
+</table>
+<div class="cols">
+<div>
+<pre><code>apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: shop
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-get-only
+  namespace: shop
+spec:
+  selector:
+    matchLabels: {app: api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/shop/sa/frontend"]
+    to:
+    - operation:
+        methods: ["GET"]</code></pre>
+</div>
+<div>
+<ul>
+<li>Order: CUSTOM, then DENY, then ALLOW. Any DENY match wins.</li>
+<li>Once a workload has any ALLOW policy, everything not matched is denied.</li>
+<li>ALLOW with no rules matches nothing (deny all); ALLOW with <code>rules: [{}]</code> allows all.</li>
+<li>Principals need mTLS: under PERMISSIVE a plaintext caller has no principal and fails a principal rule.</li>
+</ul>
+<h4>Ambient mode</h4>
+<pre><code># put the namespace in the ambient mesh (ztunnel, L4 + mTLS)
+kubectl label ns shop istio.io/dataplane-mode=ambient
+# deploy a waypoint for L7 and point the namespace at it
+istioctl waypoint apply -n shop --enroll-namespace --wait
+# waypoint should show Programmed=True
+kubectl get gtw -n shop</code></pre>
+<p>ztunnel handles L4 and mTLS, so a <code>selector</code> policy with only identities works there. HTTP rules (methods, paths) need the waypoint: attach the policy with <code>targetRefs</code> to the Service (kind Service, group ""), and allow the waypoint's identity (<code>sa/waypoint</code>) in any ztunnel policy on the destination.</p>
+</div>
+</div>
+</div>
+
+<div class="gap" id="gap-egress" style="--c:var(--red)">
+<h3>4. Cilium egress gateway and L7 policy</h3>
+<div class="cols">
+<div>
+<pre><code>apiVersion: cilium.io/v2
+kind: CiliumEgressGatewayPolicy
+metadata:
+  name: batch-out
+spec:
+  selectors:
+  - podSelector:
+      matchLabels:
+        app: exporter
+        io.kubernetes.pod.namespace: batch
+  destinationCIDRs: ["0.0.0.0/0"]
+  excludedCIDRs: ["10.0.0.0/8"]
+  egressGateway:
+    nodeSelector:
+      matchLabels: {egress-gw: "true"}
+    egressIP: 172.18.0.50      # or interface: eth1, never both</code></pre>
+</div>
+<div>
+<ul>
+<li>No namespace field: select the namespace with the <code>io.kubernetes.pod.namespace</code> label.</li>
+<li>No node matches the gateway selector: matching traffic is dropped.</li>
+<li>Drops with "No Egress IP configured": that IP isn't on the gateway node.</li>
+<li>Not compatible with Cluster Mesh.</li>
+</ul>
+<pre><code># egress rules in eBPF: source pod, destination CIDR, gateway and egress IP
+# (Egress IP shows 0.0.0.0 everywhere except on the gateway node)
+kubectl -n kube-system exec ds/cilium -c cilium-agent -- cilium-dbg bpf egress list</code></pre>
+<p>L7 policy recap: HTTP rules under <code>toPorts.rules.http</code>; denied requests get 403 and show in <code>hubble observe --verdict DROPPED --protocol http</code>.</p>
+</div>
+</div>
+</div>
+
+<div class="gap" id="gap-ui" style="--c:var(--obs)">
+<h3>5. Speed in the Hubble and Prometheus UIs</h3>
+<ul class="checks" data-d="ui"></ul>
+</div>
+</section>
+
+<section id="practice">
+<h2>Hands-on practice</h2>
+<p>One kind cluster covers almost everything. Build it once, snapshot your YAML in a folder, break things on purpose.</p>
+<div class="cols">
+<div>
+<pre><code># kind.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+networking:
+  disableDefaultCNI: true
+  kubeProxyMode: none
+nodes:
+- role: control-plane
+- role: worker
+- role: worker</code></pre>
+</div>
+<div>
+<pre><code># cluster with no default CNI and no kube-proxy
+kind create cluster --config kind.yaml
+# install the Gateway API standard CRDs for the release your Cilium version supports
+kubectl apply --server-side -f STANDARD_INSTALL_YAML
+# Cilium with every feature the labs need
+cilium install \
+  --set kubeProxyReplacement=true \
+  --set k8sServiceHost=kind-control-plane --set k8sServicePort=6443 \
+  --set gatewayAPI.enabled=true \
+  --set bgpControlPlane.enabled=true \
+  --set egressGateway.enabled=true --set bpf.masquerade=true \
+  --set hubble.relay.enabled=true --set hubble.ui.enabled=true
+# wait until agents, operator and Hubble report OK
+cilium status --wait</code></pre>
+<p>Cilium's Gateway API page names the CRD release to use. For BGP, run an FRR container on the kind Docker network as the "router" (peer it with the node IPs).</p>
+</div>
+</div>
+<div id="tasks"></div>
+<p>Then: Killer.sh (included with the exam) for timing, and the CKNE scenarios on Killercoda for more drills.</p>
+</section>
+
+<section id="exam-day">
+<h2>What beta takers learned</h2>
+<div class="cols">
+<div>
+<h3>Jan-Otto Kröpke (beta, Sep 2026)</h3>
+<ul>
+<li>Called it "one of the hardest hands-on certification exams" he's taken: wide, not deep.</li>
+<li>Time was the main problem. Solve, validate, move on; skip and come back.</li>
+<li>Troubleshooting ran through Prometheus and Jaeger; he didn't need <code>ip</code> or <code>tcpdump</code>.</li>
+<li>Don't memorise CRDs or PromQL. Practise finding an example in the docs and adapting it.</li>
+<li>Know: Istio authn vs authz, Gateway → HTTPRoute → backend, cert-manager → Secret → listener, InferencePool, Cilium egress policy, selector-less Services.</li>
+</ul>
+</div>
+<div>
+<h3>Bibin Wilson, DevOpsCube (beta)</h3>
+<ul>
+<li>Build everything in a real cluster; Cilium, Istio and Gateway API show up across most domains.</li>
+<li>Troubleshoot outside in: listener, then route, then TLS or policy, then backend.</li>
+<li>Get comfortable in the Prometheus, Hubble and Jaeger UIs before the day.</li>
+<li>BGP means the Cilium BGP control plane CRDs; practise a wrong peer IP and a missing advertisement.</li>
+</ul>
+<h3>Your exam-day routine</h3>
+<ol>
+<li>Read the whole task, note the context to switch to (<code>kubectl config use-context</code>).</li>
+<li>Open the Quick Reference links first; they're the fastest docs.</li>
+<li>Flag anything over ~8 minutes and move on.</li>
+<li>Validate each answer (curl, hubble, status conditions) before leaving it.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section id="final-week">
+<h2>Final-week plan</h2>
+<p>Seven days before your booked date. Tick each day off.</p>
+<ul class="checks" data-d="week"></ul>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p>Pages read for these notes, Dec 16–17, 2026. Everything else here is general Kubernetes, Cilium and Istio knowledge: confirm in the allowed docs as you lab. Check the LF pages again before booking.</p>
+<div class="cols">
+<ul id="src1"></ul>
+<ul id="src2"></ul>
+</div>
+</section>
+</main>
+<footer class="wrap">Progress is saved in this browser only. <button class="btn" id="reset" type="button">Clear my ticks</button></footer>
+
+<script>
+{
+const D={
+cni:{n:'CNI',full:'Core infrastructure and CNI',w:15,c:'var(--red)',items:[
+['Installing and Configuring CNI Plugins','Cilium by CLI/Helm, kube-proxy replacement; know Calico basics'],
+['Managing IPAM and Pod CIDR Allocation','kubernetes, cluster-pool, multi-pool; CiliumNode and node podCIDR'],
+['Using Linux Tools (iptables, ip, tcpdump) for Packet-level Issues','plus ss, conntrack, nsenter'],
+['Troubleshooting Pod Connectivity (DNS, pod-to-pod)','same node vs cross-node, DNS, policy drops'],
+['Configuring Multi-interface Pods','Multus NetworkAttachmentDefinition, net1']]},
+services:{n:'Services & DNS',full:'Service networking and DNS',w:25,c:'var(--blue)',items:[
+['Configuring L4 Services','ClusterIP, NodePort, LoadBalancer, headless, ExternalName, selector-less + EndpointSlice'],
+['Understanding kube-proxy and CNI Alternatives','iptables, ipvs, nftables modes; Cilium KPR, kube-router'],
+['Customizing coreDNS for Services','forward, stub domain, hosts, rewrite; pod dnsConfig'],
+['Troubleshooting Service Network Traffic','selector, ports, slices, DNS, Hubble'],
+['Configuring Pod Endpoint Availability','probes, ready conditions, trafficDistribution'],
+['Managing Traffic with the Gateway API (Gateway, HTTPRoutes)','listeners, matches, filters, weights, ReferenceGrant, status']]},
+traffic:{n:'Traffic',full:'Advanced traffic management',w:20,c:'var(--amber)',items:[
+['Optimizing LLM Traffic','InferencePool, endpoint picker, HTTPRoute backend'],
+['Implementing Routing to Expose Networks','Cilium BGP, LB IPAM, L2 announcements'],
+['Configuring Egress Gateways for Cluster Exit Traffic','CiliumEgressGatewayPolicy, Istio egress gateway'],
+['Implementing Cross Cluster Service Discovery and Load Balancing','Cluster Mesh, MCS API, Istio multicluster']]},
+security:{n:'Security',full:'Network security and policy',w:25,c:'var(--green)',items:[
+['Securing Traffic with Network Policies','NetworkPolicy, CiliumNetworkPolicy L3/L4/L7, clusterwide'],
+['Implementing Node and Pod Level Encryption','WireGuard, IPsec, verify on the wire'],
+['Managing TLS Certificates for Gateway API','Secrets, certificateRefs, cert-manager, ReferenceGrant'],
+['Implementing Pod-level Authentication and Authorization','Istio PeerAuthentication, AuthorizationPolicy, sidecar and ambient']]},
+observability:{n:'Observability',full:'Observability',w:15,c:'var(--obs)',items:[
+['Analyzing Network Health Using Metrics','Prometheus, Hubble metrics and flows'],
+['Troubleshooting End-to-End Network Performance with Tracing','Jaeger, Istio tracing, header propagation'],
+['Auditing Traffic with Logs','K8s audit, Hubble flow logs, Envoy access logs']]}
+};
+const UI=[
+['Hubble UI: pick a namespace, spot red (dropped) edges in the service map, open the flow table','Under 2 minutes from login to the dropped flow'],
+['Prometheus: find the top drop reason with rate(hubble_drop_total[5m]) grouped by reason','Use autocomplete, not memory'],
+['Prometheus: find which workload returns 5xx from istio_requests_total','Then fix it in Kubernetes'],
+['Jaeger: find the slowest span in a slow trace and name the service','Compare with a fast trace'],
+['Map a UI finding to a kubectl action (scale, fix probe, fix policy) in one go','The exam scores the fix, not the finding']];
+const TASKS={
+cni:[
+['Build the kind cluster above with no kube-proxy; prove it with iptables-save | grep -c KUBE-SVC'],
+['Switch a test cluster to cluster-pool IPAM with a /26 per node; confirm on CiliumNodes'],
+['Start two pods on different nodes, break cross-node traffic with a NetworkPolicy, find it with tcpdump and Hubble'],
+['Add a macvlan second interface with Multus and ping across net1']],
+services:[
+['Create a selector-less Service pointing at an outside IP via a hand-written EndpointSlice'],
+['Make cluster names work but external names fail by breaking forward; fix it'],
+['Add a stub domain lab.internal that forwards to a CoreDNS you run in a pod'],
+['Break a readiness probe and watch the slice mark the endpoint not ready'],
+['Gateway + HTTPRoute with path routing; then break it three ways (hostname, port, wrong namespace) and read the status each time']],
+traffic:[
+['Peer Cilium BGP with an FRR container, advertise a LoadBalancer IP, see it in FRR'],
+['Break BGP: wrong peerAddress, then mismatched advertisement labels; fix both from cilium bgp output'],
+['Egress gateway: send a pod\'s outbound traffic through one labelled node; confirm the source IP'],
+['Install the Inference Extension CRDs and route /v1/completions to an InferencePool (mock model server is fine)'],
+['Two kind clusters joined with Cluster Mesh; a global Service answering from both']],
+security:[
+['Default-deny a namespace, then allow DNS and one app path'],
+['CiliumNetworkPolicy that allows only GET /v1/* and returns 403 for POST'],
+['Turn on WireGuard and capture UDP 51871 between nodes'],
+['HTTPS listener with a self-signed Secret; then cert-manager with a self-signed ClusterIssuer'],
+['Istio ambient: STRICT mTLS, L4 policy in ztunnel, L7 GET-only policy on a waypoint']],
+observability:[
+['Install Prometheus and enable Hubble metrics; graph drops by reason'],
+['Run Bookinfo with Jaeger; inject a delay and find it in a trace'],
+['Turn on Envoy access logs and identify NR, UH and 403 from log lines'],
+['Write a small audit policy that logs Secret reads at Metadata level']]};
+const WEEK=[
+['Day 7: BGP end to end','Finish the BGP part of LFS2017, then the two BGP labs above'],
+['Day 6: Services, DNS, Gateway API','All Services & DNS labs, fast'],
+['Day 5: Security','Policies, WireGuard, cert-manager, Istio ambient labs'],
+['Day 4: Killer.sh session 1','Full 2 hours under exam rules; review every miss in the 36-hour window'],
+['Day 3: Traffic','Egress gateway, Inference Extension, Cluster Mesh; redo Killer.sh misses'],
+['Day 2: Observability + Killer.sh session 2','UI drills above, then the second session'],
+['Day 1: Light review','Re-read Gaps, bookmark the docs pages you used most, run the PSI system check, ID ready'],
+['Exam day','Context first, Quick Reference links, validate, move on']];
+const SRC=[
+['LF: CKNE certification page (domains, price)','https://training.linuxfoundation.org/certification/certified-kubernetes-network-engineer-ckne'],
+['LF: CKNE certification pathway (LFS2015 to LFS2019)','https://training.linuxfoundation.org/certification/ckne-certification-pathway'],
+['LF: resources allowed during exams','https://docs.linuxfoundation.org/tc-docs/certification/certification-resources-allowed'],
+['CNCF: CKNE','https://www.cncf.io/training/certification/ckne/'],
+['CNCF curriculum: CKNE (official competencies)','https://github.com/cncf/curriculum/tree/main/ckne'],
+['LF: CKNE important instructions (exam environment)','https://docs.linuxfoundation.org/tc-docs/certification/important-instructions-ckne'],
+['Jan-Otto Kröpke: Preparing for CKNE (beta)','https://jkroepke.de/2026/09/preparing-for-ckne-what-i-learned-from-the-beta-exam/'],
+['DevOpsCube: CKNE exam learning path','https://devopscube.com/ckne-exam-learning-path/'],
+['ComputingForGeeks: CKNE exam guide (pass mark, versions, lab commands)','https://computingforgeeks.com/ckne-certification-exam-guide/'],
+['Cilium: BGP control plane','https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane/'],
+['Cilium: BGP control plane resources','https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane-configuration/'],
+['Cilium: BGP operation guide','https://docs.cilium.io/en/stable/network/bgp-control-plane/bgp-control-plane-operation/'],
+['Cilium: Egress gateway','https://docs.cilium.io/en/stable/network/egress-gateway/egress-gateway/index.html'],
+['Istio: Security concepts','https://istio.io/latest/docs/concepts/security/'],
+['Istio: Ambient, enforce authorization policies','https://istio.io/latest/docs/ambient/getting-started/enforce-auth-policies/'],
+['Istio: Gateway API Inference Extension','https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api-inference-extension/'],
+['cert-manager: Gateway API usage','https://cert-manager.io/docs/usage/gateway']];
+
+const KEY='ckne-progress-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const li=(id,[t,s])=>`<li class="${S[id]?'done':''}"><input type="checkbox" id="${id}" ${S[id]?'checked':''}><label for="${id}">${esc(t)}${s?`<small>${esc(s)}</small>`:''}</label></li>`;
+
+for(const [k,d] of Object.entries(D)){
+  const ul=document.querySelector(`.checks[data-d="${k}"]`);
+  ul.style.setProperty('--c',d.c);
+  ul.innerHTML=d.items.map((x,i)=>li(`c-${k}-${i}`,x)).join('');
+}
+document.querySelector('.checks[data-d="ui"]').innerHTML=UI.map((x,i)=>li(`ui-${i}`,x)).join('');
+document.querySelector('.checks[data-d="week"]').innerHTML=WEEK.map((x,i)=>li(`w-${i}`,x)).join('');
+document.getElementById('tasks').innerHTML=Object.entries(TASKS).map(([k,arr])=>`<h3 style="--c:${D[k].c}"><span class="tag ${k==='traffic'?'amber':''}" style="--c:${D[k].c}">${D[k].w}%</span> ${esc(D[k].full)}</h3><ul class="checks" style="--c:${D[k].c}">${arr.map((x,i)=>li(`t-${k}-${i}`,x)).join('')}</ul>`).join('');
+
+const half=Math.ceil(SRC.length/2);
+const sl=a=>a.map(([t,u])=>`<li><a href="${esc(u)}">${esc(t)}</a></li>`).join('');
+document.getElementById('src1').innerHTML=sl(SRC.slice(0,half));
+document.getElementById('src2').innerHTML=sl(SRC.slice(half));
+
+const navItems=[['exam','Exam',''],['cni','CNI','var(--red)'],['services','Services & DNS','var(--blue)'],['traffic','Traffic','var(--amber)'],['security','Security','var(--green)'],['observability','Observability','var(--obs)'],['gaps','Gaps',''],['practice','Practice',''],['exam-day','Exam day',''],['final-week','Final week',''],['sources','Sources','']];
+document.getElementById('nav').innerHTML=navItems.map(([id,t,c])=>`<a href="#${id}">${c?`<i style="--c:${c}"></i>`:''}${esc(t)}</a>`).join('');
+
+const metro=document.getElementById('metro');
+metro.style.setProperty('--cols',Object.values(D).map(d=>d.w+'fr').join(' '));
+function draw(){
+  let tot=0,done=0;
+  metro.innerHTML=Object.entries(D).map(([k,d])=>{
+    const ids=[...d.items.map((_,i)=>`c-${k}-${i}`),...TASKS[k].map((_,i)=>`t-${k}-${i}`)];
+    const n=ids.filter(i=>S[i]).length;tot+=ids.length;done+=n;
+    const p=n/ids.length;
+    return `<a class="seg" href="#${k}" style="--c:${d.c};--p:${p.toFixed(2)}"><span class="dot"><i></i></span><em>${d.w}%</em><b>${esc(d.n)}</b><span>${Math.round(p*100)}% done</span></a>`;
+  }).join('');
+  document.getElementById('overall').textContent=`Overall: ${done} of ${tot} topics and labs ticked.`;
+}
+draw();
+
+document.addEventListener('change',e=>{
+  const t=e.target;if(t.type!=='checkbox')return;
+  if(t.checked)S[t.id]=1;else delete S[t.id];
+  t.closest('li')?.classList.toggle('done',t.checked);
+  save();draw();
+});
+document.getElementById('reset').addEventListener('click',e=>{
+  const b=e.currentTarget;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Click again to clear';setTimeout(()=>{b.dataset.arm='';b.textContent='Clear my ticks'},4000);return}
+  S={};save();document.querySelectorAll('.checks input').forEach(i=>{i.checked=false;i.closest('li').classList.remove('done')});draw();
+  b.dataset.arm='';b.textContent='Cleared';
+});
+
+for(const c of document.querySelectorAll('pre code')){
+  c.innerHTML=c.innerHTML.split('\n').map(l=>/^\s*#/.test(l)?`<span class="cm">${l}</span>`:l).join('\n');
+}
+for(const pre of document.querySelectorAll('pre')){
+  const b=document.createElement('button');b.className='copy';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(pre.querySelector('code').innerText);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}
+    setTimeout(()=>b.textContent='Copy',1500);
+  });
+  pre.appendChild(b);
+}
+}
+</script>
+</body>
+</html>
